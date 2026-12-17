@@ -39,6 +39,7 @@ const abas = 'BroadcastChannel' in window ? new BroadcastChannel('culto') : null
 
 function desenhar() {
   document.body.dataset.pagina = MODO;
+  document.body.classList.toggle('inicio', MODO === 'play' && !S.eu);
   transicao();
   ({ play: desenharPlay, telao: desenharTelao, admin: desenharAdmin })[MODO]();
 }

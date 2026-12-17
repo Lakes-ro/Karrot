@@ -99,3 +99,8 @@ body.dentro[data-pagina="play"] .rodape { display: none; }
 .relogio { float: right; color: #fff; letter-spacing: 0; }
 .relogio { text-transform: none; }
 .marca { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* crédito: aparece só na tela de entrada do celular */
+.credito { display: none; margin: 10px 0 0; }
+body.inicio[data-pagina="play"] .credito { display: block; }
+.rodape .credito a { margin: 0; padding: 0; }
