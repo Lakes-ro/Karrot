@@ -60,9 +60,10 @@ async function atualizar() {
   ocupado = (async () => { do { repetir = false; await buscar(); } while (repetir); })();
   try { await ocupado; } finally { ocupado = null; }
 }
-let agendado;
+let agendado, canal, canalOk = false;
+const avisar = () => { try { canal?.send({ type: 'broadcast', event: 'mudou', payload: {} }); } catch (x) { /* o sondeio cobre */ } };
 // celulares esperam um pouco (aleatório) para não consultar todos no mesmo instante
-const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 40 + Math.random() * 260 : 40); };
+const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 20 + Math.random() * 130 : 20); };
 async function agir(fn, args) {
   try { const res = await rpc(fn, args); versao++; await atualizar(); return res; }
   catch (x) { alert('Falha de conexão: ' + x.message); }
@@ -94,10 +95,16 @@ function iniciar() {
   addEventListener('hashchange', trocarModo);
   setInterval(tique, 100);
   let ultimaBusca = 0;
-  setInterval(() => { if (Date.now() - ultimaBusca >= (demo ? 500 : MODO === 'play' ? 3000 : 1500)) { ultimaBusca = Date.now(); atualizar(); } }, 250);
+  setInterval(() => { if (Date.now() - ultimaBusca >= (demo ? 500 : canalOk ? (MODO === 'play' ? 4000 : 2000) : (MODO === 'play' ? 1500 : 1000))) { ultimaBusca = Date.now(); atualizar(); } }, 250);
   if (abas) abas.onmessage = sincronizar;
   if (demo) addEventListener('storage', sincronizar);
-  else sb.channel('sala').on('postgres_changes', { event: '*', schema: 'public', table: 'culto_sessions' }, sincronizar).subscribe();
+  else {
+    // dois sinais: aviso direto (broadcast, instantâneo) e mudança na tabela (reserva)
+    canal = sb.channel('sala', { config: { broadcast: { self: false } } })
+      .on('broadcast', { event: 'mudou' }, sincronizar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'culto_sessions' }, sincronizar)
+      .subscribe(st => { canalOk = st === 'SUBSCRIBED'; if (canalOk) sincronizar(); });
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   atualizar();
 }

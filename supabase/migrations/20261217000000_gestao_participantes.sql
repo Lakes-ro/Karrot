@@ -89,7 +89,7 @@ begin
       then return '{"erro":"O tema precisa de blocos"}'; end if;
     if coalesce((p_data->>'limpar')::boolean,false) then
       delete from culto_participants where session_code='secao-unica';
-      delete from culto_removed;
+      delete from culto_removed where true;
       s.epoch := s.epoch+1;
     end if;
     update culto_participants set score=case when (p_data->>'zerar')::boolean then 0 else score end,
@@ -102,7 +102,7 @@ begin
     f := 1; blk := 0;
   elsif p_action='encerrar' then
     delete from culto_participants where session_code='secao-unica';
-    delete from culto_removed;
+    delete from culto_removed where true;
     s.epoch := s.epoch+1; f := 1; blk := 0;
   end if;
   -- pontos só entram no placar a partir da revelação

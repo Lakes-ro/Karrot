@@ -7,7 +7,7 @@ function comandar(acao, dados = {}, prever) {
   fila = fila.then(async () => {
     try { const r = await rpc('culto_admin', { p_pin: pin, p_acao: acao, p_dados: dados }); if (r?.erro) alert(r.erro); return r; }
     catch (x) { alert('Falha de conexão: ' + x.message); }
-    finally { pendentes--; versao++; abas?.postMessage(1); if (!pendentes) { chave = null; atualizar(); } }
+    finally { pendentes--; versao++; abas?.postMessage(1); avisar(); if (!pendentes) { chave = null; atualizar(); } }
   });
   return fila;
 }
