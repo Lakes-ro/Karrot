@@ -26,6 +26,6 @@ function desenharPlay(){
   ][f-1]();
   app.innerHTML=`<div class="perfil"><div class="avatar">${e(u.nome[0].toUpperCase())}</div><div><strong>${e(u.nome)}</strong><small>${e(S.titulo)}</small></div><div class="placar"><b>${u.pontos}</b> <small>pontos</small></div></div>
   <div class="trilha">${ETAPAS.map((_,i)=>`<span class="${i<f?'feito':''}"></span>`).join('')}</div><p class="etapa">${ETAPAS[f-1]}</p>${corpo}`;
-  app.querySelectorAll('button[data-op]').forEach(b=>{b.disabled=resposta;b.onclick=()=>{app.querySelectorAll('button[data-op]').forEach(x=>x.disabled=true);b.classList.add('is-selected');agir('culto_answer',{p_token:token,p_bloco:S.bloco,p_opcao:+b.dataset.op})}});
+  app.querySelectorAll('button[data-op]').forEach(b=>{b.disabled=resposta;b.onclick=async()=>{app.querySelectorAll('button[data-op]').forEach(x=>x.disabled=true);b.classList.add('is-selected');const bl=S.bloco;await agir('culto_answer',{p_token:token,p_bloco:bl,p_opcao:+b.dataset.op});if(S.fase===4&&S.bloco===bl&&S.eu&&S.eu.opcao==null){chave=null;desenhar();const d=$('#dica');if(d&&!d.textContent.includes('esgotado'))d.textContent='Não foi enviada. Toque de novo.'}}});
 }
 iniciar();

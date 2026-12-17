@@ -51,7 +51,8 @@ async function buscar() {
   if (v !== versao || pendentes) return;
   if (!novo) { app.textContent = 'Sala não encontrada.'; return; }
   S = novo; desvio = S.agora - Date.now();
-  const k = JSON.stringify({ ...S, agora: 0 });
+  // no celular, contadores que mudam o tempo todo (quem já respondeu) não podem refazer a tela: o botão sumiria debaixo do dedo
+  const k = JSON.stringify(MODO === 'play' ? { ...S, agora: 0, respostas: 0, jogadores: 0, recentes: 0 } : { ...S, agora: 0 });
   if (k !== chave) { chave = k; desenhar(); }
 }
 let ocupado, repetir;
@@ -65,6 +66,7 @@ const avisar = () => { try { canal?.send({ type: 'broadcast', event: 'mudou', pa
 // celulares esperam um pouco (aleatório) para não consultar todos no mesmo instante
 const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 20 + Math.random() * 130 : 20); };
 async function agir(fn, args) {
+  versao++; // descarta consultas já em andamento, que ainda não conhecem esta ação
   try { const res = await rpc(fn, args); versao++; await atualizar(); return res; }
   catch (x) { alert('Falha de conexão: ' + x.message); }
 }
