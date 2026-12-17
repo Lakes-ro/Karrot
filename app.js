@@ -64,11 +64,11 @@ async function atualizar() {
 let agendado, canal, canalOk = false;
 const avisar = () => { try { canal?.send({ type: 'broadcast', event: 'mudou', payload: {} }); } catch (x) { /* o sondeio cobre */ } };
 // celulares esperam um pouco (aleatório) para não consultar todos no mesmo instante
-const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 20 + Math.random() * 130 : 20); };
+const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 20 + Math.random() * Math.min(1500, 150 + (S?.jogadores || 0) * 8) : 20); };
 async function agir(fn, args) {
   versao++; // descarta consultas já em andamento, que ainda não conhecem esta ação
   try { const res = await rpc(fn, args); versao++; await atualizar(); return res; }
-  catch (x) { alert('Falha de conexão: ' + x.message); }
+  catch (x) { const d = MODO === 'play' && $('#dica'); if (d) d.textContent = 'Sem conexão. Toque de novo.'; else alert('Falha de conexão: ' + x.message); }
 }
 function trocarModo() {
   MODO = modoDoLink(); chave = ultima = null; app.innerHTML = ''; app.className = '';

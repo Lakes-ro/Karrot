@@ -68,5 +68,6 @@ function desenharAdmin(){
  }
  $('#status').textContent=`${S.titulo}: bloco ${S.bloco+1} de ${S.total}, ${FASES[S.fase-1]}. ${S.jogadores} conectados, ${S.respostas} respostas.`;
  app.querySelectorAll('[data-f]').forEach(b=>b.className=b.dataset.f==S.fase?'on':'');
+ app.querySelectorAll('[data-p]').forEach(b=>b.disabled=+b.dataset.p<0?S.bloco<=0:S.bloco>=S.total-1);
  carregarRoster();
 }
