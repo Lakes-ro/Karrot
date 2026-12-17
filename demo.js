@@ -1,21 +1,24 @@
 const EXEMPLO={"titulo":"O Semeador","quebraGelo":"Você já plantou algum tipo de grão? Quais são os passos necessários para semear, cultivar e colher, e quais virtudes marcam um bom semeador?","tarefa":"Visite uma pessoa interessada, analise em que fase de desenvolvimento da fé ela está e convide-a para a próxima reunião do PG.","blocos":[{"leitura":"“O reino de Deus é como um homem que lança a semente na terra” (Mc 4:26). Só Marcos registra essa parábola, destacando cinco virtudes: fé de que vai brotar, paciência sem forçar o ciclo, humildade de não controlar o crescimento, perseverança sem provas imediatas e discernimento do tempo de colher.","tempoLeitura":25,"pergunta":"Quais são as cinco virtudes apontadas no semeador da parábola registrada apenas em Marcos?","alternativas":["Fé, paciência, humildade, perseverança e discernimento","Coragem, rapidez, liderança, estratégia e orgulho","Paciência, riqueza, obediência, fartura e disciplina","Fé, autoridade, visão, influência e constância"],"correta":0,"tempoPergunta":20,"reflexao":"Permito que Deus desenvolva em mim as virtudes do semeador do evangelho?"},{"leitura":"O semeador não é o protagonista, mas cooperador: dorme e acorda acompanhando o processo. No discipulado, recebemos a semente da Palavra, o Espírito Santo faz crescer e frutificar (Gl 5:22-23), e nós testemunhamos sem controlar o resultado (1Co 3:7).","tempoLeitura":25,"pergunta":"No discipulado, qual é o papel do semeador em relação ao crescimento da semente?","alternativas":["Controlar o ritmo e garantir sozinho os resultados","Ser cooperador, enquanto Deus faz nascer, crescer e frutificar","Substituir o processo natural por pressa e cobrança","Agir apenas quando já há colheita visível"],"correta":1,"tempoPergunta":20,"reflexao":"Reconheço que sou um cooperador, e que só Deus garante o crescimento?"},{"leitura":"Deus atua na semente e em quem semeia para garantir o resultado verdadeiro da pregação. Assim como semear, cultivar e colher exigem cuidado contínuo, nem sempre mantemos essas virtudes na rotina — mas a diversidade de dons fortalece o PG e a igreja.","tempoLeitura":25,"pergunta":"Como a conclusão destaca que o PG e a igreja ganham consistência e efetividade na missão?","alternativas":["Concentrando tudo em uma única pessoa","Pulando a etapa de cultivar para colher mais rápido","Pela diversidade de dons que envolve o PG e a igreja","Esperando o cenário ideal sem sair da rotina"],"correta":2,"tempoPergunta":20,"reflexao":"Como semear, cultivar e colher se aplicam ao discipulado, e por que às vezes deixamos de cultivar essas virtudes ao testemunhar?"}]};
 // Simulação local: mesma interface das funções SQL
-const ler=()=>JSON.parse(localStorage.culto_demo||'null')||{tema:EXEMPLO,fase:1,bloco:0,inicio:Date.now(),jog:{}};
+const ler=()=>JSON.parse(localStorage.culto_demo||'null')||{tema:EXEMPLO,fase:1,bloco:0,inicio:Date.now(),jog:{},epoca:1,rem:{}};
 const DUR=d=>d.fase==3?d.tema.blocos[d.bloco].tempoLeitura||15:d.fase==4?d.tema.blocos[d.bloco].tempoPergunta||20:null;
 const local={
- culto_join(d,p){d.jog[p.p_token]||={nome:p.p_nome.slice(0,24),pontos:0,r:{}}},
+ culto_join(d,p){d.rem||={};delete d.rem[p.p_token];d.jog[p.p_token]||={nome:p.p_nome.slice(0,24),pontos:0,r:{}}},
  culto_answer(d,p){const j=d.jog[p.p_token],b=d.tema.blocos[d.bloco],t=(Date.now()-d.inicio)/1000,dur=DUR(d);
   if(!j||d.fase!=4||d.bloco!=p.p_bloco||j.r[d.bloco]||t>dur+1)return;
   const g=p.p_opcao==b.correta?1000+Math.round(500*Math.max(0,1-t/dur)):0;j.r[d.bloco]={op:p.p_opcao,g};j.pontos+=g},
  culto_state(d,p){const b=d.tema.blocos[d.bloco],f=d.fase,rank=Object.entries(d.jog).sort((a,c)=>c[1].pontos-a[1].pontos),i=rank.findIndex(x=>x[0]==p.p_token),j=d.jog[p.p_token],resp=rank.map(x=>x[1].r[d.bloco]).filter(Boolean);
-  return{fase:f,bloco:d.bloco,total:d.tema.blocos.length,titulo:d.tema.titulo,quebraGelo:d.tema.quebraGelo,inicio:d.inicio,agora:Date.now(),duracao:DUR(d),jogadores:rank.length,respostas:resp.length,
+  return{fase:f,bloco:d.bloco,total:d.tema.blocos.length,titulo:d.tema.titulo,quebraGelo:d.tema.quebraGelo,inicio:d.inicio,agora:Date.now(),duracao:DUR(d),epoca:d.epoca||1,removido:!!(d.rem||{})[p.p_token],jogadores:rank.length,respostas:resp.length,
   top:rank.slice(0,5).map(x=>({nome:x[1].nome,pontos:x[1].pontos})),eu:j&&{nome:j.nome,pontos:j.pontos,posicao:i+1,opcao:j.r[d.bloco]?.op,ganho:f>=5?j.r[d.bloco]?.g:null},
-  ...(f==3&&{leitura:b.leitura}),...((f==4||f==5)&&{pergunta:b.pergunta,alternativas:b.alternativas}),
+  ...(f<=2&&{recentes:Object.values(d.jog).slice(-14).reverse().map(j=>j.nome)}),...(f==3&&{leitura:b.leitura}),...((f==4||f==5)&&{pergunta:b.pergunta,alternativas:b.alternativas}),
   ...(f==5&&{correta:b.correta,reflexao:b.reflexao,dist:[0,1,2,3].map(o=>resp.filter(r=>r.op==o).length)}),...(f==7&&{tarefa:d.tema.tarefa})}},
  culto_admin(d,{p_pin,p_acao:a,p_dados:x}){if(!p_pin)return{erro:'Informe uma senha'};
+  if(a=='lista')return{lista:Object.entries(d.jog).reverse().map(([id,j])=>({id,nome:j.nome,pontos:j.pontos}))};
+  if(a=='remover'){if(d.jog[x.id]){delete d.jog[x.id];(d.rem||={})[x.id]=1}return{}}
+  if(a=='nova_rodada'){Object.values(d.jog).forEach(j=>{j.r={};j.pontos=0});d.fase=1;d.bloco=0;d.inicio=Date.now()}
   if(a=='fase'){d.fase=x.fase;d.inicio=Date.now()}
   if(a=='bloco'){d.bloco=Math.max(0,Math.min(d.tema.blocos.length-1,d.bloco+x.passo));d.fase=3;d.inicio=Date.now()}
-  if(a=='tema'){d.tema=x.tema;d.fase=1;d.bloco=0;Object.values(d.jog).forEach(j=>{j.r={};if(x.zerar)j.pontos=0})}
-  if(a=='encerrar'){d.jog={};d.fase=1;d.bloco=0}
+  if(a=='tema'){if(x.limpar){d.jog={};d.rem={};d.epoca=(d.epoca||1)+1}d.tema=x.tema;d.fase=1;d.bloco=0;Object.values(d.jog).forEach(j=>{j.r={};if(x.zerar)j.pontos=0})}
+  if(a=='encerrar'){d.jog={};d.rem={};d.epoca=(d.epoca||1)+1;d.fase=1;d.bloco=0}
   return{}}
 };

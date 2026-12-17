@@ -61,7 +61,8 @@ async function atualizar() {
   try { await ocupado; } finally { ocupado = null; }
 }
 let agendado;
-const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, 60); };
+// celulares esperam um pouco (aleatório) para não consultar todos no mesmo instante
+const sincronizar = () => { agendado ||= setTimeout(() => { agendado = 0; atualizar(); }, MODO === 'play' ? 40 + Math.random() * 260 : 40); };
 async function agir(fn, args) {
   try { const res = await rpc(fn, args); versao++; await atualizar(); return res; }
   catch (x) { alert('Falha de conexão: ' + x.message); }
@@ -72,12 +73,22 @@ function trocarModo() {
   if (S) desenhar();
   versao++; atualizar();
 }
+function tique() {
+  const ativo = !!(S?.duracao && !pendentes);
+  const resta = ativo ? Math.max(0, S.duracao - (Date.now() + desvio - S.inicio) / 1000) : 0;
+  $('#barra').style.width = ativo ? (resta / S.duracao * 100) + '%' : '0%';
+  const t = $('#tempo'); if (t) t.textContent = ativo ? Math.ceil(resta) : '';
+  if (MODO === 'play' && S?.fase === 4 && ativo && resta <= 0) {
+    document.querySelectorAll('button[data-op]').forEach(b => { b.disabled = true; });
+    const d = $('#dica'); if (d && S.eu?.opcao == null) d.textContent = 'Tempo esgotado';
+  }
+}
 function iniciar() {
   document.body.dataset.pagina = MODO;
   addEventListener('hashchange', trocarModo);
-  setInterval(() => { $('#barra').style.width = S?.duracao && !pendentes ? Math.max(0, 100 - (Date.now() + desvio - S.inicio) / S.duracao / 10) + '%' : 0; }, 100);
+  setInterval(tique, 100);
   let ultimaBusca = 0;
-  setInterval(() => { if (Date.now() - ultimaBusca >= (demo ? 500 : MODO === 'admin' ? 1500 : 3000)) { ultimaBusca = Date.now(); atualizar(); } }, 250);
+  setInterval(() => { if (Date.now() - ultimaBusca >= (demo ? 500 : MODO === 'play' ? 3000 : 1500)) { ultimaBusca = Date.now(); atualizar(); } }, 250);
   if (abas) abas.onmessage = sincronizar;
   if (demo) addEventListener('storage', sincronizar);
   else sb.channel('sala').on('postgres_changes', { event: '*', schema: 'public', table: 'culto_sessions' }, sincronizar).subscribe();
