@@ -6,6 +6,7 @@ HTML, CSS e JavaScript puros (sem build), Supabase (banco, Realtime) e hospedage
 ## Como usar
 - Participantes abrem o link (ou o QR Code do telão) e digitam só o nome.
 - Apresentador: no mesmo link, toca em **Sou o apresentador** (ou acrescenta `#admin` ao endereço) e digita a senha.
+  Quem já entrou como participante não vê esse link: dê **5 toques seguidos no logotipo CULTO QUIZ** (ou acrescente `#admin` ao endereço).
 - Telão: no computador do projetor, acrescenta `#telao` ao endereço (ou toca em **Abrir telão**).
 
 ## Configuração

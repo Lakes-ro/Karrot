@@ -98,3 +98,4 @@ body.dentro[data-pagina="play"] .rodape { display: none; }
 .dica2 { color: #a9b7d0; font-size: .8em; }
 .relogio { float: right; color: #fff; letter-spacing: 0; }
 .relogio { text-transform: none; }
+.marca { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }

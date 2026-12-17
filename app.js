@@ -85,6 +85,12 @@ function tique() {
 }
 function iniciar() {
   document.body.dataset.pagina = MODO;
+  // acesso discreto do apresentador: 5 toques seguidos no logotipo
+  let toques = [];
+  document.querySelector('.marca')?.addEventListener('click', () => {
+    const t = Date.now(); toques = toques.filter(x => t - x < 3000); toques.push(t);
+    if (toques.length >= 5) { toques = []; location.hash = 'admin'; }
+  });
   addEventListener('hashchange', trocarModo);
   setInterval(tique, 100);
   let ultimaBusca = 0;
