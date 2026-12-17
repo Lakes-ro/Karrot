@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'culto-v14';
+const CACHE_VERSION = 'culto-v15';
 const ASSETS = ['./offline.html', './style.css', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', ev => ev.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', ev => ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
